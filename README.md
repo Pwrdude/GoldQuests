@@ -25,7 +25,8 @@ optional; without it Gold Quests uses the game's own map pin for #1.
 Click the Gold Quests button on the minimap (or type `/gq`).
 
 - **The list** ranks every recorded quest by gold. Each row shows the quest giver or turn-in
-  NPC, the zone and coordinates. Hover a row for details; click it for a waypoint.
+  NPC, the zone and coordinates. Hover a row for details. Click a quest to open it in your
+  quest log (with its waypoint); right-click for the waypoint only.
 - **Send All to TomTom** adds the ranked quests in order with the arrow on #1.
 - **Copy /way List** opens one `/way` command per quest, ready for Ctrl+C.
 - **Scan Zone** records the available-quest markers in your current zone.

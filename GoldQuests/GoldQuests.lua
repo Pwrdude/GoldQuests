@@ -200,7 +200,8 @@ local QUIPS = {
     "Don't skip the turn-in. That's where the gold is.",
     "A long run for a big payday is still a good run.",
     "Tip: hover a row to see who gives the quest and where.",
-    "Tip: click a row to drop a waypoint on just that quest.",
+    "Tip: click a quest to open it in your quest log.",
+    "Tip: right-click a quest for just its waypoint.",
     "Tip: Scan Zone records the quest markers in your zone.",
 }
 local WINTER_QUIPS = {
@@ -453,7 +454,46 @@ local function WaypointTitle(rank, rec, kind)
     return string.format("%d. %s (%s) - %s", rank, rec.title or rec.id, PlainMoney(rec.money), kind)
 end
 
--- Send one quest (row click).
+-- Open the game's quest log with this quest selected. Works with the modern quest log
+-- (inside the world map) and, as a fallback, a classic-style QuestLogFrame. Opening
+-- Blizzard windows is left alone in combat. Returns true when the log was opened.
+function ns.OpenInQuestLog(rec)
+    if not InLog(rec.id) then return false end
+    if InCombatLockdown and InCombatLockdown() then
+        Print("The quest log opens after combat; click the quest again then.")
+        return false
+    end
+    if QuestMapFrame_OpenToQuestDetails then
+        if pcall(QuestMapFrame_OpenToQuestDetails, rec.id) then return true end
+    end
+    if QuestLogFrame then
+        if C_QuestLog and C_QuestLog.SetSelectedQuest then SafeCall(C_QuestLog.SetSelectedQuest, rec.id) end
+        if not QuestLogFrame:IsShown() then
+            if ToggleQuestLog then SafeCall(ToggleQuestLog) else SafeCall(ShowUIPanel, QuestLogFrame) end
+        end
+        local idx = SafeCall(C_QuestLog.GetLogIndexForQuestID, rec.id)
+        if idx and QuestLog_SetSelection then SafeCall(QuestLog_SetSelection, idx) end
+        if QuestLog_Update then SafeCall(QuestLog_Update) end
+        return true
+    end
+    if ToggleQuestLog then
+        if C_QuestLog and C_QuestLog.SetSelectedQuest then SafeCall(C_QuestLog.SetSelectedQuest, rec.id) end
+        SafeCall(ToggleQuestLog)
+        return true
+    end
+    return false
+end
+
+-- Left-click on a row: quest log with the quest selected, plus its waypoint.
+function ns.ClickQuest(rank, rec)
+    local opened = ns.OpenInQuestLog(rec)
+    if not opened and not InLog(rec.id) then
+        Print((rec.title or ("Quest " .. rec.id)) .. " isn't in your quest log yet, so here's a waypoint to pick it up.")
+    end
+    ns.GoTo(rank, rec)
+end
+
+-- Send one quest (row right-click, or as part of a left-click).
 function ns.GoTo(rank, rec)
     local t, kind = Target(rec)
     if not t then Print("No location recorded yet for " .. (rec.title or rec.id) .. ".") return end

@@ -3,6 +3,13 @@
 Versions follow `MAJOR.MINOR.PATCH`. Each release is tagged `vX.Y.Z` and its number is the
 `## Version` line in `GoldQuests/GoldQuests.toc`.
 
+## 1.4.0 – 2026-12-18
+- Click a quest in the list to open the game's quest log with that quest selected (and set its
+  waypoint). Uses `QuestMapFrame_OpenToQuestDetails`, with a classic-style `QuestLogFrame`
+  fallback. Out of combat only; in combat it says to click again afterwards.
+- A quest you haven't picked up yet gets a waypoint to its quest giver and a note in chat.
+- Right-click a quest for the waypoint only. The row tooltip says which click does what.
+
 ## 1.3.1 – 2026-12-18
 - Fix: Gold Quests didn't load in game (no minimap button, nothing recorded) since 1.2.1.
   1.2.1 registered `ADDON_ACTION_FORBIDDEN` and `ADDON_ACTION_BLOCKED` directly; when the

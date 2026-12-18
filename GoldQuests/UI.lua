@@ -227,7 +227,12 @@ local function rowOnEnter(self)
             ns.ZoneName(r.finish.map), r.finish.x * 100, r.finish.y * 100), 0.6, 0.8, 1)
     end
     if ns.InLog(r.id) then GameTooltip:AddLine("In your quest log", 1, 1, 0.4) end
-    GameTooltip:AddLine("Click to set a waypoint.", 0.5, 0.5, 0.5)
+    if ns.InLog(r.id) then
+        GameTooltip:AddLine("Click: open it in your quest log and set a waypoint.", 0.5, 0.5, 0.5)
+    else
+        GameTooltip:AddLine("Click: set a waypoint to pick it up.", 0.5, 0.5, 0.5)
+    end
+    GameTooltip:AddLine("Right-click: waypoint only.", 0.5, 0.5, 0.5)
     GameTooltip:Show()
 end
 
@@ -661,7 +666,15 @@ local function build()
         row:SetScript("OnMouseWheel", function(_, delta) listArea:GetScript("OnMouseWheel")(listArea, delta) end)
         row:SetScript("OnEnter", rowOnEnter)
         row:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        row:SetScript("OnClick", function(self) if self.rec then ns.GoTo(self.rankNum, self.rec) end end)
+        row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+        row:SetScript("OnClick", function(self, btn)
+            if not self.rec then return end
+            if btn == "RightButton" then
+                ns.GoTo(self.rankNum, self.rec)
+            else
+                ns.ClickQuest(self.rankNum, self.rec)
+            end
+        end)
         rows[i] = row
     end
 
