@@ -1,0 +1,36 @@
+# Changelog
+
+Versions follow `MAJOR.MINOR.PATCH`. Each release is tagged `vX.Y.Z` and its number is the
+`## Version` line in `GoldQuests/GoldQuests.toc`.
+
+## 1.2.0 – 2026-12-18
+- Settings page in the window (**Settings** button next to Scan Zone), and the same page under
+  Options > AddOns > Gold Quests. Everything that used to need a slash command is there:
+  Winter Veil look (Auto / Always on / Off), falling snow, sounds, minimap button, hide
+  completed, hide too-high quests and how many levels count as too high, how many quests to
+  send to TomTom, and Clear Recorded Quests (asks first).
+- `/gq settings` opens the settings page. `/gq` still opens the list.
+- The settings page background is anchored to its frame explicitly; a no-argument
+  `SetAllPoints()` leaves a region unplaced on Forever's client.
+- First version kept in this repository.
+
+## 1.1.0 – 2026-12-18
+- Festive look matching CraftProfit: gold-rush theme all year and a Winter Veil theme
+  Dec 15 - Jan 2 (snow-capped banner, holly, candy-cane ribbon, falling snow).
+- Gold, silver and bronze medals with a pulsing glow on the three best-paying quests.
+- Coin burst and sounds on zone scans and when waypoints go to TomTom; fanfare and a
+  raid-warning banner when a turn-in pays more than any quest before it.
+- Trophy bar: quest gold earned, turn-ins and best payday.
+- Gold Quests icon (gold coin with a quest "!" and a map pin) in the window, the AddOns list
+  and on a minimap button (left-click: list, right-click: send to TomTom).
+- Styled copy window for the `/way` list.
+
+## 1.0.0 – 2026-12-18
+- Ranks quests by the gold they pay on completion, #1 first.
+- Learns as you play: quest giver window, quest log, turn-in window, the gold actually paid at
+  turn-in, and a zone scan of the map's available-quest markers. Records the quest giver,
+  turn-in NPC and coordinates. Account-wide list.
+- Filters: this zone only, hide too-high level, hide completed; other faction's quests are hidden.
+- Click a row for a single waypoint; Send All to TomTom adds the ranked list in order with the
+  arrow on #1; Copy /way List gives one `/way` command per quest. Falls back to the game's own
+  map pin without TomTom.
