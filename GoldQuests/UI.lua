@@ -813,8 +813,9 @@ function ns.CreateMinimapButton()
     mmButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     mmButton:RegisterForDrag("LeftButton")
     mmButton:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
+    -- Bolder pile-of-gold art drawn for the minimap's ~31 pixel button.
     local icon = mmButton:CreateTexture(nil, "ARTWORK")
-    icon:SetTexture(M .. "Icon")
+    icon:SetTexture(M .. "MinimapIcon")
     icon:SetAllPoints(mmButton)
     mmButton:SetScript("OnClick", function(_, btn)
         if btn == "RightButton" then ns.SendAll() else ns.Toggle() end

@@ -3,6 +3,14 @@
 Versions follow `MAJOR.MINOR.PATCH`. Each release is tagged `vX.Y.Z` and its number is the
 `## Version` line in `GoldQuests/GoldQuests.toc`.
 
+## 1.3.0 – 2026-12-18
+- New icon in CraftProfit's style: bronze ring and dark field around a pile of gold coins
+  (two stacks behind a heap), with the green map-pin badge. Shown in the window banner and
+  the AddOns list.
+- Minimap button has its own icon: the same pile with bigger, fewer coins and a heavier ring,
+  without the badge, so it reads at the button's ~31 pixels.
+- `art/make_icon.py` draws the icon; `art/make_icon.py minimap` draws the minimap icon.
+
 ## 1.2.1 – 2026-12-18
 - Fix: "Gold Quests has been blocked from an action only available to the Blizzard UI".
   1.2.0 reassigned Blizzard's global `StaticPopupDialogs` table, which tainted the game's own

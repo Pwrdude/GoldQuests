@@ -2,7 +2,7 @@
 ## Title: Gold Quests
 ## Notes: Ranks quests by the gold they pay on completion (#1 first), shows where to find them, and sends them to TomTom in ranking order.
 ## Author: Pwrdude
-## Version: 1.2.1
+## Version: 1.3.0
 ## SavedVariables: GoldQuestsDB
 ## OptionalDeps: TomTom
 ## IconTexture: Interface\AddOns\GoldQuests\Media\Icon

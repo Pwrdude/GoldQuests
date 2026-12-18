@@ -50,7 +50,8 @@ Quests the current character has completed, and the other faction's quests, are 
 ## Art
 
 The interface textures in `GoldQuests/Media` are CraftProfit's (drawn by its
-`art/make_media.py`). `art/make_icon.py` draws the Gold Quests icon and
+`art/make_media.py`). `art/make_icon.py` draws the Gold Quests icon, `art/make_icon.py minimap` the minimap
+button's icon, and
 `art/make_mockup.py [winter|goldrush] [settings]` draws the screenshots above. Both need Pillow.
 
 ## Releasing
