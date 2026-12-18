@@ -3,6 +3,17 @@
 Versions follow `MAJOR.MINOR.PATCH`. Each release is tagged `vX.Y.Z` and its number is the
 `## Version` line in `GoldQuests/GoldQuests.toc`.
 
+## 1.2.1 – 2026-12-18
+- Fix: "Gold Quests has been blocked from an action only available to the Blizzard UI".
+  1.2.0 reassigned Blizzard's global `StaticPopupDialogs` table, which tainted the game's own
+  pop-ups (delete item, abandon quest and others) so their protected actions were blocked and
+  blamed on Gold Quests. Gold Quests no longer uses StaticPopup at all: Clear Recorded Quests
+  now asks by turning into "Click again to confirm" for 5 seconds.
+- The Options panel's Open Gold Quests button no longer calls `HideUIPanel` on Blizzard's
+  settings window.
+- Reading a quest's gold never changes the quest log's selected quest.
+- If the game ever blocks a Gold Quests action again, the blocked function is named in chat.
+
 ## 1.2.0 – 2026-12-18
 - Settings page in the window (**Settings** button next to Scan Zone), and the same page under
   Options > AddOns > Gold Quests. Everything that used to need a slash command is there:

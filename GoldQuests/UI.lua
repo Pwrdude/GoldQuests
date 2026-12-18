@@ -290,22 +290,6 @@ local function SettingsChanged()
     ns.Refresh()
 end
 
-StaticPopupDialogs = StaticPopupDialogs or {}
-StaticPopupDialogs["GOLDQUESTS_RESET"] = {
-    text = "Delete every quest Gold Quests has recorded?\n\nThis can't be undone. Your gold stats are kept.",
-    button1 = YES or "Yes",
-    button2 = NO or "No",
-    OnAccept = function()
-        wipe(ns.db.quests)
-        ns.Print("All recorded quests cleared.")
-        ns.Refresh()
-    end,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-    preferredIndex = 3,
-}
-
 local function BuildSettings(p)
     local syncs = {}
     local function tip(w, text)
@@ -410,12 +394,29 @@ local function BuildSettings(p)
     stepper("Quests to send to TomTom at once", -340, "maxWaypoints", 1, 50,
         "Send All to TomTom adds this many, #1 first. Shift-click to change by 5.")
 
-    local reset = button(p, 190, 24, "Clear Recorded Quests...", function()
+    -- Two-step confirm built into the button: Blizzard's StaticPopup system is
+    -- shared with the game's own dialogs, so Gold Quests stays out of it.
+    local reset
+    local armed = false
+    local function disarm()
+        armed = false
+        reset:SetText("Clear Recorded Quests...")
+    end
+    reset = button(p, 230, 24, "Clear Recorded Quests...", function()
         ns.Fun.Play("click")
-        StaticPopup_Show("GOLDQUESTS_RESET")
+        if not armed then
+            armed = true
+            reset:SetText("|cffff4040Click again to confirm|r")
+            C_Timer.After(5, function() if armed then disarm() end end)
+        else
+            disarm()
+            wipe(ns.db.quests)
+            ns.Print("All recorded quests cleared. Your gold stats are kept.")
+            ns.Refresh()
+        end
     end)
     reset:SetPoint("TOPLEFT", 26, -374)
-    tip(reset, "Deletes the list of recorded quests so it can be rebuilt. Asks first.")
+    tip(reset, "Deletes the list of recorded quests so it can be rebuilt. Click twice within 5 seconds.")
 
     local function sync() for _, s in ipairs(syncs) do s() end end
     settingsSyncs[#settingsSyncs + 1] = sync
@@ -436,10 +437,9 @@ function ns.RegisterOptions()
         icon:SetPoint("TOPRIGHT", -20, -6)
         BuildSettings(panel)
         local open = button(panel, 150, 24, "Open Gold Quests", function()
-            if HideUIPanel and SettingsPanel then HideUIPanel(SettingsPanel) end
             if not (f and f:IsShown()) then ns.Toggle() end
         end)
-        open:SetPoint("TOPLEFT", 230, -374)
+        open:SetPoint("TOPLEFT", 270, -374)
         local category = Settings.RegisterCanvasLayoutCategory(panel, "Gold Quests")
         Settings.RegisterAddOnCategory(category)
     end)

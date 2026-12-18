@@ -96,13 +96,9 @@ end
 local InLog = ns.InLog
 
 local function LogRewardMoney(questID)
-    -- Mainline signature takes a questID; older clients use the selection.
-    local m = SafeCall(GetQuestLogRewardMoney, questID)
-    if not m and C_QuestLog and C_QuestLog.SetSelectedQuest then
-        SafeCall(C_QuestLog.SetSelectedQuest, questID)
-        m = SafeCall(GetQuestLogRewardMoney)
-    end
-    return tonumber(m)
+    -- Reads by questID only; never changes the quest log's selected quest,
+    -- which belongs to Blizzard's quest log.
+    return tonumber((SafeCall(GetQuestLogRewardMoney, questID)))
 end
 
 -------------------------------------------------------------------------------
@@ -596,6 +592,8 @@ ev:RegisterEvent("QUEST_TURNED_IN")
 ev:RegisterEvent("QUEST_ACCEPTED")
 ev:RegisterEvent("QUEST_LOG_UPDATE")
 ev:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+ev:RegisterEvent("ADDON_ACTION_FORBIDDEN")
+ev:RegisterEvent("ADDON_ACTION_BLOCKED")
 
 local logPending = false
 local function QueueLogScan()
@@ -609,6 +607,13 @@ local function QueueLogScan()
 end
 
 ev:SetScript("OnEvent", function(_, event, ...)
+    if event == "ADDON_ACTION_FORBIDDEN" or event == "ADDON_ACTION_BLOCKED" then
+        local who, what = ...
+        if who == ADDON then
+            Print("|cffff6060The game blocked " .. tostring(what) .. ". Please report this with what you were doing.|r")
+        end
+        return
+    end
     if event == "ADDON_LOADED" then
         if ... == ADDON then InitDB() end
     elseif not DB then
