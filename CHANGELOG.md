@@ -3,6 +3,15 @@
 Versions follow `MAJOR.MINOR.PATCH`. Each release is tagged `vX.Y.Z` and its number is the
 `## Version` line in `GoldQuests/GoldQuests.toc`.
 
+## 1.3.1 – 2026-12-18
+- Fix: Gold Quests didn't load in game (no minimap button, nothing recorded) since 1.2.1.
+  1.2.1 registered `ADDON_ACTION_FORBIDDEN` and `ADDON_ACTION_BLOCKED` directly; when the
+  client refuses an event, `RegisterEvent` raises an error and the rest of the file never ran.
+- Events now use CraftProfit's pattern: `ns.On("EVENT", fn)` checks the event with
+  `C_EventUtils.IsEventValid`, registers it inside `pcall`, and skips one the client doesn't
+  offer. An error inside a handler is shown once in chat instead of breaking the addon.
+- The minimap button is created at `PLAYER_LOGIN` from UI.lua, as CraftProfit does.
+
 ## 1.3.0 – 2026-12-18
 - New icon in CraftProfit's style: bronze ring and dark field around a pile of gold coins
   (two stacks behind a heap), with the green map-pin badge. Shown in the window banner and

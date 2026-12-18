@@ -842,3 +842,6 @@ function ns.CreateMinimapButton()
     placeMinimapButton()
     ns.UpdateMinimapButton()
 end
+
+-- Created at login, exactly as CraftProfit does.
+ns.On("PLAYER_LOGIN", function() ns.CreateMinimapButton() end)

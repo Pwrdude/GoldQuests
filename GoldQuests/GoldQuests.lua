@@ -583,55 +583,89 @@ end
 -- Events
 -------------------------------------------------------------------------------
 
-local ev = CreateFrame("Frame")
-ev:RegisterEvent("ADDON_LOADED")
-ev:RegisterEvent("PLAYER_LOGIN")
-ev:RegisterEvent("QUEST_DETAIL")
-ev:RegisterEvent("QUEST_COMPLETE")
-ev:RegisterEvent("QUEST_TURNED_IN")
-ev:RegisterEvent("QUEST_ACCEPTED")
-ev:RegisterEvent("QUEST_LOG_UPDATE")
-ev:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-ev:RegisterEvent("ADDON_ACTION_FORBIDDEN")
-ev:RegisterEvent("ADDON_ACTION_BLOCKED")
+-- Same pattern as CraftProfit: any file can call ns.On("EVENT", fn). An event this
+-- client doesn't know or doesn't allow is skipped instead of stopping the addon, and an
+-- error inside a handler is shown once in chat instead of breaking everything after it.
+local eventFrame = CreateFrame("Frame")
+local handlers = {}
+ns.badEvents = {}
+
+local function eventIsValid(event)
+    if C_EventUtils and C_EventUtils.IsEventValid then return C_EventUtils.IsEventValid(event) end
+    return true
+end
+
+function ns.On(event, fn)
+    if not handlers[event] then
+        local ok = eventIsValid(event) and pcall(eventFrame.RegisterEvent, eventFrame, event)
+        if not ok then
+            ns.badEvents[#ns.badEvents + 1] = event
+            return
+        end
+        handlers[event] = {}
+    end
+    table.insert(handlers[event], fn)
+end
+
+local reported = {}
+function ns.ReportError(where, err)
+    local key = tostring(where) .. tostring(err)
+    if reported[key] then return end
+    reported[key] = true
+    Print("|cffff4040error in " .. tostring(where) .. ": " .. tostring(err) .. "|r")
+end
+
+eventFrame:SetScript("OnEvent", function(_, event, ...)
+    local list = handlers[event]
+    if not list then return end
+    for _, fn in ipairs(list) do
+        local ok, err = pcall(fn, ...)
+        if not ok then ns.ReportError(event, err) end
+    end
+end)
 
 local logPending = false
 local function QueueLogScan()
-    if logPending then return end
+    if logPending or not DB then return end
     logPending = true
     C_Timer.After(1, function()
         logPending = false
-        ns.ScanLog()
+        local ok, err = pcall(ns.ScanLog)
+        if not ok then ns.ReportError("quest log scan", err) end
         Refresh()
     end)
 end
 
-ev:SetScript("OnEvent", function(_, event, ...)
-    if event == "ADDON_ACTION_FORBIDDEN" or event == "ADDON_ACTION_BLOCKED" then
-        local who, what = ...
-        if who == ADDON then
-            Print("|cffff6060The game blocked " .. tostring(what) .. ". Please report this with what you were doing.|r")
-        end
-        return
-    end
-    if event == "ADDON_LOADED" then
-        if ... == ADDON then InitDB() end
-    elseif not DB then
-        return
-    elseif event == "PLAYER_LOGIN" then
-        QueueLogScan()
-        if ns.CreateMinimapButton then ns.CreateMinimapButton() end
-        if ns.RegisterOptions then ns.RegisterOptions() end
-        Print("loaded. Type /gq to see quests ranked by gold.")
-    elseif event == "QUEST_DETAIL" then
-        OnQuestDetail()
-    elseif event == "QUEST_COMPLETE" then
-        OnQuestComplete()
-    elseif event == "QUEST_TURNED_IN" then
-        OnQuestTurnedIn(...)
-    elseif event == "QUEST_ACCEPTED" or event == "QUEST_LOG_UPDATE" then
-        QueueLogScan()
-    elseif event == "ZONE_CHANGED_NEW_AREA" then
-        Refresh()
-    end
+-- Optional events (the game may not let addons have them) are listed here so a
+-- missing one isn't reported as a problem.
+local OPTIONAL = { ADDON_ACTION_FORBIDDEN = true, ADDON_ACTION_BLOCKED = true }
+
+ns.On("ADDON_LOADED", function(name)
+    if name ~= ADDON then return end
+    InitDB()
 end)
+
+ns.On("PLAYER_LOGIN", function()
+    if not DB then InitDB() end
+    QueueLogScan()
+    if ns.RegisterOptions then ns.RegisterOptions() end
+    for _, e in ipairs(ns.badEvents) do
+        if not OPTIONAL[e] then Print("|cffff8040this client doesn't offer the event " .. e .. "; that part is off.|r") end
+    end
+    Print("loaded. Click the gold pile on the minimap, or type /gq.")
+end)
+
+ns.On("QUEST_DETAIL", function() if DB then OnQuestDetail() end end)
+ns.On("QUEST_COMPLETE", function() if DB then OnQuestComplete() end end)
+ns.On("QUEST_TURNED_IN", function(...) if DB then OnQuestTurnedIn(...) end end)
+ns.On("QUEST_ACCEPTED", QueueLogScan)
+ns.On("QUEST_LOG_UPDATE", QueueLogScan)
+ns.On("ZONE_CHANGED_NEW_AREA", Refresh)
+
+local function OnBlocked(who, what)
+    if who == ADDON then
+        Print("|cffff6060The game blocked " .. tostring(what) .. ". Please report this with what you were doing.|r")
+    end
+end
+ns.On("ADDON_ACTION_FORBIDDEN", OnBlocked)
+ns.On("ADDON_ACTION_BLOCKED", OnBlocked)
