@@ -3,6 +3,10 @@
 Versions follow `MAJOR.MINOR.PATCH`. Each release is tagged `vX.Y.Z` and its number is the
 `## Version` line in `GoldQuests/GoldQuests.toc`.
 
+## 1.4.1 – 2026-12-18
+- The minimap button now shows the main Gold Quests icon (pile of gold with the green
+  locator badge) instead of the badge-free minimap version, which was removed.
+
 ## 1.4.0 – 2026-12-18
 - Click a quest in the list to open the game's quest log with that quest selected (and set its
   waypoint). Uses `QuestMapFrame_OpenToQuestDetails`, with a classic-style `QuestLogFrame`
